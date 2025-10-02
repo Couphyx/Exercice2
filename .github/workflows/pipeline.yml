@@ -1,0 +1,37 @@
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - Projectfinal
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Ansible
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip sshpass git
+          python3 -m pip install --upgrade pip
+          pip3 install ansible
+
+      - name: Prepare SSH key
+        uses: webfactory/ssh-agent@v0.8.1
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Deploy to dev (if branch dev or Projectfinal)
+        if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/Projectfinal'
+        run: |
+          ansible-playbook -i ansible/inventory/dev.ini ansible/playbooks/deploy-dev.yml -vv
+
+      - name: Deploy to prod (if branch main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          ansible-playbook -i ansible/inventory/prod.ini ansible/playbooks/deploy-prod.yml -vv

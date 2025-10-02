@@ -1,0 +1,8 @@
+---
+- name: Deploy to PROD server
+  hosts: prod
+  become: true
+  roles:
+    - role: app
+  vars:
+    env: prod

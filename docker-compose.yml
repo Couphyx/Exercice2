@@ -1,0 +1,29 @@
+version: "3.8"
+services:
+  serveur-dev:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.ssh
+    container_name: serveur-dev
+    ports:
+      - "2222:22"
+    volumes:
+      - ./docker/host_dev_ssh:/home/devuser/.ssh:rw
+    networks:
+      - cicd-net
+
+  serveur-prod:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.ssh
+    container_name: serveur-prod
+    ports:
+      - "2200:22"
+    volumes:
+      - ./docker/host_prod_ssh:/home/devuser/.ssh:rw
+    networks:
+      - cicd-net
+
+networks:
+  cicd-net:
+    driver: bridge

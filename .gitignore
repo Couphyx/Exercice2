@@ -1,0 +1,5 @@
+node_modules/
+scripts/keys/
+docker/host_dev_ssh/
+docker/host_prod_ssh/
+*.log

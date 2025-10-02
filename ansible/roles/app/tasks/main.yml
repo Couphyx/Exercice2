@@ -1,0 +1,39 @@
+---
+- name: Ensure git is installed
+  apt:
+    name: git
+    state: present
+    update_cache: yes
+
+- name: Clone app repository
+  git:
+    repo: 'https://github.com/Couphyx/Exercice2-3.git'
+    dest: /home/devuser/app
+    version: Projectfinal
+    force: yes
+    accept_hostkey: yes
+  become: true
+  become_user: devuser
+
+- name: Install app dependencies
+  npm:
+    path: /home/devuser/app
+    production: yes
+  become: true
+  become_user: devuser
+
+- name: Start the app (simple start via nohup)
+  shell: |
+    pkill -f "node /home/devuser/app/server.js" || true
+    nohup node /home/devuser/app/server.js > /home/devuser/app/app.log 2>&1 &
+  args:
+    executable: /bin/bash
+  become: true
+  become_user: devuser
+
+- name: Create confirmation page
+  template:
+    src: index.html.j2
+    dest: /home/devuser/app/status.html
+  become: true
+  become_user: devuser
